@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>專屬 QR Code</title>
+  <meta name="description" content="我、爸、媽的專屬 QR Code 分頁" />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #ffffff 0, var(--bg) 58%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    main {
+      width: min(920px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    header {
+      padding: 32px 28px 18px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 5vw, 44px);
+      letter-spacing: 0.04em;
+    }
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    nav {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 18px 20px 8px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 12px 24px;
+      min-width: 112px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+    .tab:hover { transform: translateY(-1px); }
+    .tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    section {
+      padding: 22px 28px 36px;
+      display: grid;
+      place-items: center;
+    }
+    .qr-card {
+      width: min(420px, 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+      background: linear-gradient(180deg, #fff, #fafafa);
+    }
+    .name {
+      margin: 0 0 18px;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .qr {
+      width: min(300px, 100%);
+      height: auto;
+      image-rendering: pixelated;
+      border: 10px solid #fff;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
+    }
+    .hint {
+      margin-top: 18px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+    footer {
+      padding: 0 28px 26px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>專屬 QR Code</h1>
+      <p>點選分頁，即可開啟對應成員的 QR Code 圖片。</p>
+    </header>
+
+    <nav aria-label="成員分頁">
+      <a class="tab" href="#me" data-person="me">我</a>
+      <a class="tab" href="#dad" data-person="dad">爸</a>
+      <a class="tab" href="#mom" data-person="mom">媽</a>
+    </nav>
+
+    <section aria-live="polite">
+      <article class="qr-card">
+        <h2 class="name" id="person-name">我</h2>
+        <img class="qr" id="qr-image" src="assets/me.jpg" alt="我的 QR Code" />
+        <p class="hint">可直接掃描，或長按圖片儲存。</p>
+      </article>
+    </section>
+
+    <footer>Family QR Code Pages</footer>
+  </main>
+
+  <script>
+    const people = {
+      me: { label: '我', image: 'assets/me.jpg', alt: '我的 QR Code' },
+      dad: { label: '爸', image: 'assets/dad.jpg', alt: '爸爸的 QR Code' },
+      mom: { label: '媽', image: 'assets/mom.jpg', alt: '媽媽的 QR Code' }
+    };
+
+    const tabs = document.querySelectorAll('.tab');
+    const nameEl = document.getElementById('person-name');
+    const imageEl = document.getElementById('qr-image');
+
+    function setPerson(personKey) {
+      const person = people[personKey] || people.me;
+      nameEl.textContent = person.label;
+      imageEl.src = person.image;
+      imageEl.alt = person.alt;
+      tabs.forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.person === personKey);
+      });
+      document.title = `${person.label}｜專屬 QR Code`;
+    }
+
+    function getPersonFromHash() {
+      return location.hash.replace('#', '') || 'me';
+    }
+
+    window.addEventListener('hashchange', () => setPerson(getPersonFromHash()));
+    setPerson(getPersonFromHash());
+  </script>
+</body>
+</html>
